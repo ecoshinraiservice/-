@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>蓄電池「待つ or 今」シミュレーション</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+
+  /* 質問ブロック用のカード枠 */
+  .field-card {
+    background: #fffdf3;              /* うすい黄色背景 */
+    border: 1px solid #facc6b;        /* 黄色系の枠線 */
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  }
+
+  /* 「入力項目」のラベル用バッジ */
+  .grid-header {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #fff7cc;
+    color: #92400e;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  /* タイトルも少しだけ装飾 */
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    border-left: 5px solid #facc6b;
+    background: #fffbeb;
+    border-radius: 6px;
+  }
+
+  .field-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px; /* 枠と単位の間の余白 */
+  }
+
+  .short-select {
+    width: 220px;  /* ▼ ここで枠の長さを調整できる！ */
+  }
+.short-input {
+  width: 160px;
+  max-width: 160px;
+  min-width: 160px;
+  flex-shrink: 0;
+}
+
+.unit {
+  white-space: nowrap;
+}
+
+  .short-input {
+    width: 220px;  /* ← 好きな幅に調整 */
+  }
+
+  .select-year {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #d0d5dd;
+    font-size: 0.9rem;
+    background-color: #fff;
+  }
+
+  .select-year:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 1px rgba(37,99,235,0.15);
+  }
+
+  :root {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    color: #222;
+    background: #f4f6fb;
+  }
+
+  .center-box {
+  text-align: center;
+}
+
+
+  body {
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    max-width: 960px;
+    width: 100%;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 24px 32px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    box-sizing: border-box;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 0.8fr;
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  label {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: #777;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #d0d5dd;
+    font-size: 0.9rem;
+  }
+
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 1px rgba(37,99,235,0.15);
+  }
+
+  .unit {
+
+  font-size: 0.85rem;
+  color: #555;
+  white-space: nowrap;   /* ← この1行を追加！ */
+}
+
+.big-text {
+  h1.big-text: 500px;
+  font-weight: 700;
+  color: #333;
+
+}
+
+.center-text {
+  text-align: center;
+}
+
+  hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 20px 0;
+  }
+
+
+
+  .result-card {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 16px 18px;
+    border: 1px solid #e5e7eb;
+    margin-top: 8px;
+  }
+
+  .result-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .result-main {
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+
+  .yen {
+    font-size: 0.9rem;
+    margin-left: 4px;
+  }
+
+  .result-sub {
+    font-size: 0.85rem;
+    color: #555;
+    margin-top: 6px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: #eff6ff;
+    color: #1d4ed8;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 720px) {
+    body {
+      padding: 12px;
+    }
+    .app {
+      padding: 16px 14px 24px;
+    }
+    .grid {
+      grid-template-columns: 1.6fr 1.4fr;
+      grid-template-rows: auto auto;
+    }
+    .grid .unit {
+      grid-column: 2 / 3;
+    }
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 4）待つ年数（T）だけ強調するカード */
+  .years-card {
+    border: 2px solid #f97316;      /* 太めのオレンジ枠 */
+    background: #fff7ed;            /* うすいオレンジ背景 */
+    box-shadow: 0 2px 6px rgba(249,115,22,0.15);
+    position: relative;
+  }
+
+  /* 左にアクセントバー */
+  .years-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, #f97316, #facc6b);
+  }
+
+  /* ラベル横の小さなバッジ */
+  .years-label-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    background: #f97316;
+    color: #fff;
+  }
+  </style>
+</head>
+<body>
+
+  <audio id="sound7" src="sound/sountEffect1.mp3" preload="auto"></audio>
+
+
+  <div class="app">
+    <h1><div class="center-box"><p class="big-text">蓄電池「待つ or 今」シミュレーション</p></div></h1>
+    <div class="subtitle">
+   <!--   エクセル「蓄電池_待つか今か_計算シート_v12」のロジックをWEB上で再現した簡易シミュレーターです。-->
+    </div>
+
+    <!--<div class="grid-header">入力項目</div>-->
+
+    <!-- 4）待つ年数（T） -->
+    <div class="grid field-card years-card">
+      <div>
+        <label for="years">
+          (1)待つ年数
+          <!--<span class="years-label-badge">ポイント</span>-->
+        </label>
+      </div>
+
+      <div class="field-inline">
+        <select id="years" class="select-year short-select">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+        <span class="unit">年</span>
+      </div>
+    </div>
+
+    <!-- 5）年間の電気代の削減金額（S/年） -->
+    <div class="grid field-card">
+      <div>
+        <label for="savingsElectric">(2)年間の電気代の削減金額（S/年）</label>
+      </div>
+
+      <div class="field-inline">
+        <input id="savingsElectric" class="short-input" type="number" step="10000" min="0" value="120000" />
+        <span class="unit">円 / 年</span>
+      </div>
+    </div>
+
+    <!-- 6）売電損失金額（E/年） -->
+    <div class="grid field-card">
+      <div>
+        <label for="lossFit">(3)売電損失金額（E/年）</label>
+      </div>
+
+      <div class="field-inline">
+        <input id="lossFit" class="short-input" type="number" step="1000" min="0" value="150000" />
+        <span class="unit">円 / 年</span>
+      </div>
+    </div>
+
+    <!-- 7）日本経済復興サポート協賛金（M） -->
+    <div class="grid field-card">
+      <div>
+        <label for="support">(4)日本経済復興サポート協賛金（M）</label>
+      </div>
+
+      <div class="field-inline">
+        <input id="support" class="short-input" type="number" step="10000" min="0" value="250000" />
+        <span class="unit">円（1回きり）</span>
+      </div>
+    </div>
+
+    <!-- 8）最新家電の参考価値（G） -->
+    <div class="grid field-card">
+      <div>
+        <label for="appliance">(5)最新家電の参考価値（G）</label>
+      </div>
+
+      <div class="field-inline">
+        <input id="appliance" class="short-input" type="number" step="10000" min="0" value="250000" />
+        <span class="unit">円（1回きり）</span>
+      </div>
+    </div>
+
+    <!-- 9）製造原価の高騰／商品の値上げ【金額/年】 -->
+    <div class="grid field-card">
+      <div>
+        <label for="costUp">(6)製造原価の高騰／商品の値上げ</label>
+        <div class="hint">金額/年（上振れ額）</div>
+      </div>
+
+      <div class="field-inline">
+        <input id="costUp" class="short-input" type="number" step="10000" min="0" value="200000" />
+        <span class="unit">円 / 年</span>
+      </div>
+    </div>
+
+    <!-- 10）工事・材料費の高騰【金額/年】 -->
+    <div class="grid field-card">
+      <div>
+        <label for="workUp">(7)工事・材料費の高騰</label>
+        <div class="hint">金額/年（上振れ額）</div>
+      </div>
+
+      <div class="field-inline">
+        <input id="workUp" class="short-input" type="number" step="10000" min="0" value="50000" />
+        <span class="unit">円 / 年</span>
+      </div>
+    </div>
+
+    <!-- 11）停電による経済的損失（L/年） -->
+    <div class="grid field-card">
+      <div>
+        <label for="blackoutLoss">(8)停電による経済的損失（L/年）</label>
+      </div>
+
+      <div class="field-inline">
+        <input id="blackoutLoss" class="short-input" type="number" step="10000" min="0" value="50000" />
+        <span class="unit">円 / 年</span>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="two-col">
+      <div>
+        <div class="result-card">
+          <div class="result-title">
+            年額合計（S + E + 物価・工事上振れ + 停電損失）
+           <!-- <span class="badge">年額合計</span>-->
+          </div>
+          <div class="result-main">
+            <span id="annualTotal">0</span><span class="yen">円 / 年</span>
+          </div>
+          <div class="result-sub">
+         <!--   エクセルの <strong>SUM(B5,B6,B9,B10,B11)</strong> に相当します。-->
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="result-card">
+          <div class="result-title">
+            【合計金額】＝<br>（年額合計 × 年数）＋ 一時金（M＋G）
+          </div>
+          <div class="result-main">
+            <span id="totalP">0</span><span class="yen">円</span>
+          </div>
+          <div class="result-sub">
+            <!--エクセルの式：
+            <code>P = (SUM(B5,B6,B9,B10,B11) × B4) + SUM(B7,B8)</code>-->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card" style="margin-top: 16px;">
+      <div class="result-title">解釈イメージ</div>
+      <div class="result-sub" id="summaryText">
+        入力値に応じて、自動でコメントが入ります。
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+  // 7年選択時の効果音を鳴らす
+  function playBeep() {
+    const audioEl = document.getElementById("sound7");
+    if (!audioEl) return;
+
+    // 連続で選んでも頭から鳴るように
+    audioEl.currentTime = 0;
+    audioEl.play().catch(function (e) {
+      console.warn("sound play error:", e);
+    });
+  }
+
+  function parseNumber(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const v = String(el.value).replace(/,/g, "");
+    const n = Number(v);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function formatYen(n) {
+    return Math.round(n).toLocaleString("ja-JP");
+  }
+
+  function recalc() {
+    const yearsEl = document.getElementById("years");
+    const T = yearsEl ? Number(yearsEl.value) || 0 : 0;   // B4
+
+    const S  = parseNumber("savingsElectric"); // B5
+    const E  = parseNumber("lossFit");         // B6
+    const M  = parseNumber("support");         // B7
+    const G  = parseNumber("appliance");       // B8
+    const C9 = parseNumber("costUp");          // B9
+    const C10 = parseNumber("workUp");         // B10
+    const L  = parseNumber("blackoutLoss");    // B11
+
+    const annualTotal = S + E + C9 + C10 + L;
+    const P = (annualTotal * T) + (M + G);
+
+    document.getElementById("annualTotal").textContent = formatYen(annualTotal);
+    document.getElementById("totalP").textContent = formatYen(P);
+
+    const summary = document.getElementById("summaryText");
+    if (T <= 0) {
+      summary.textContent = "「待つ年数（T）」を1年以上で入力すると、待っている間のトータル機会損失額が表示されます。";
+      return;
+    }
+
+    let level;
+    if (P < 300000) {
+      level = "比較的コンパクトな金額ですが、";
+    } else if (P < 1000000) {
+      level = "決して小さくない金額で、";
+    } else {
+      level = "かなり大きな金額で、";
+    }
+
+    summary.textContent =
+      T + "年間、蓄電池導入を「待つ」と仮定した場合の試算では、" +
+      "トータルで約 " + formatYen(P) + " 円の機会損失が発生するイメージです。" +
+      level + "電気代削減・売電・物価上昇・停電リスクなどをまとめて見える化しています。";
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    recalc();
+
+    const yearsSelect = document.getElementById("years");
+    if (yearsSelect) {
+      yearsSelect.addEventListener("change", function () {
+        if (yearsSelect.value === "7") {
+          playBeep();  // ← ここでさっきの関数を呼ぶ
+        }
+        recalc();
+      });
+    }
+
+    document.querySelectorAll("input[type='number']").forEach(function (el) {
+      el.addEventListener("input", recalc);
+    });
+  });
+
+  </script>
+</body>
+</html>
